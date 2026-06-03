@@ -304,6 +304,36 @@ def validate_names(tree, columns: list[dict]):
 
     errors = []
     for node in ast.walk(tree):
+        if isinstance(node, ast.Attribute):
+            errors.append(
+                create_error(
+                    line=node.lineno,
+                    column=node.col_offset,
+                    message=f"Attribute access '.{node.attr}' is not allowed.",
+                )
+            )
+            continue
+
+        if isinstance(node, ast.Subscript):
+            errors.append(
+                create_error(
+                    line=node.lineno,
+                    column=node.col_offset,
+                    message="Subscript access is not allowed.",
+                )
+            )
+            continue
+
+        if isinstance(node, ast.Name) and node.id.startswith("__"):
+            errors.append(
+                create_error(
+                    line=node.lineno,
+                    column=node.col_offset,
+                    message=f"Name '{node.id}' is not allowed.",
+                )
+            )
+            continue
+
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
             error = validate_function_name(node, available_functions)
             if error:
